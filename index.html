@@ -1014,11 +1014,14 @@
       }
     }
 
-  document.addEventListener('DOMContentLoaded', () => {
+ document.addEventListener('DOMContentLoaded', () => {
   setupOtpInputs('.otp-admin-digit', verifyAdminPin);
   setupOtpInputs('.otp-dosen-digit', verifyDosenPin);
 
-  handleUrlRoleParam();
+  const handledByUrl = handleUrlRoleParam();
+  if (!handledByUrl) {
+    checkSavedSession();
+  }
 });
 
     function toggleMobileMenu() {
