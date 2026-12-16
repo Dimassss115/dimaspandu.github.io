@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portofolio Akademik - Dimas Pandu Wibowo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- CUSTOM CSS FOR SHAKE ANIMATION -->
+  <style>
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-[#EEECFE] text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-purple-500 selection:text-white">
+
+  <!-- ================= LAYAR ENTRANCE / LOGIN ROLE ================= -->
+  <div id="loginScreen" class="fixed inset-0 bg-[#EEECFE] z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-900/10 rounded-[36px] max-w-md w-full p-8 shadow-xl text-center space-y-6">
+      
+      <div class="space-y-2">
+        <div class="w-14 h-14 rounded-full bg-slate-900 text-white flex items-center justify-center font-black text-xl mx-auto shadow-md">
+          DP
+        </div>
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Portal Akademik ADPL</h2>
+        <p class="text-xs text-slate-500 font-medium">Portofolio & Pembelajaran · Dimas Pandu Wibowo</p>
+      </div>
+
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs text-slate-600">
+        Silakan pilih identitas Anda untuk masuk ke sistem:
+      </div>
+
+      <!-- OPSI PERAN -->
+      <div class="space-y-3">
+        <!-- Mahasiswa -->
+        <button onclick="loginAsMahasiswa()" class="w-full p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-left flex items-center justify-between transition group shadow-sm">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-base font-bold">
+              <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Mahasiswa / Umum</p>
+              <p class="text-[11px] text-slate-500">Akses lihat & unduh berkas</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-arrow-right text-xs text-slate-300 group-hover:text-indigo-600"></i>
+        </button>
+
+        <!-- Dosen / Asdos -->
+        <button onclick="openDosenPinModal()" class="w-full p-4 rounded-2xl border border-slate-200 hover:border-purple-500 hover:bg-purple-50/50 text-left flex items-center justify-between transition group shadow-sm">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-base font-bold">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Dosen / Asdos</p>
+              <p class="text-[11px] text-slate-500">Akses beri catatan & feedback</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-key text-xs text-slate-300 group-hover:text-purple-600"></i>
+        </button>
+
+        <!-- Admin -->
+        <button onclick="openAdminPinModal()" class="w-full p-4 rounded-2xl border border-slate-200 hover:border-amber-500 hover:bg-amber-50/50 text-left flex items-center justify-between transition group shadow-sm">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-base font-bold">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Admin (Dimas)</p>
+              <p class="text-[11px] text-slate-500">Kelola & upload berkas database</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-key text-xs text-slate-300 group-hover:text-amber-600"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP HEADER ================= -->
+  <header id="mainHeader" class="sticky top-4 z-40 px-4 hidden">
+    <div class="max-w-5xl mx-auto bg-white/90 backdrop-blur-md rounded-full border border-slate-900/10 px-6 py-3 flex items-center justify-between shadow-sm">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center space-x-2 cursor-pointer" onclick="switchTab('beranda')">
+        <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-extrabold text-xs">
+          DP
+        </div>
+        <span class="font-extrabold text-slate-900 text-sm tracking-tight">Dimas.</span>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center space-x-6 text-xs font-semibold text-slate-600">
+        <button onclick="switchTab('beranda')" id="nav-beranda" class="text-slate-900 font-bold transition">Beranda</button>
+        <span class="text-slate-300">•</span>
+        <button onclick="switchTab('profil')" id="nav-profil" class="hover:text-slate-900 transition">Profil Saya</button>
+        <span class="text-slate-300">•</span>
+        <button onclick="switchTab('materi')" id="nav-materi" class="hover:text-slate-900 transition">Materi & Tugas</button>
+        <span class="text-slate-300">•</span>
+        <button onclick="switchTab('informasi')" id="nav-informasi" class="hover:text-slate-900 transition">Informasi</button>
+      </nav>
+
+      <!-- Right Action: Copy Link Dosen, Role Badge & Tombol Logout -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <button onclick="copyRoleLink('dosen')" title="Salin Link Akses Langsung untuk Dosen" class="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold rounded-full flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-link text-[11px]"></i>
+          <span class="hidden sm:inline">Link Dosen</span>
+        </button>
+
+        <span id="roleBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 hidden md:inline-block">
+          Mahasiswa
+        </span>
+
+        <button onclick="logout()" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold rounded-full flex items-center gap-1.5 transition shadow-sm">
+          <i class="fa-solid fa-right-from-bracket text-xs"></i>
+          <span>Keluar / Ganti Peran</span>
+        </button>
+
+        <button onclick="toggleMobileMenu()" class="md:hidden text-slate-700 p-2 rounded-full hover:bg-slate-100">
+          <i class="fa-solid fa-bars text-base"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden max-w-5xl mx-auto mt-2 bg-white rounded-2xl border border-slate-900/10 p-4 space-y-2 shadow-lg">
+      <button onclick="switchTab('beranda')" class="w-full text-left px-4 py-2 text-xs font-bold text-indigo-600 bg-indigo-50 rounded-xl">Beranda</button>
+      <button onclick="switchTab('profil')" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 rounded-xl">Profil Saya</button>
+      <button onclick="switchTab('materi')" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 rounded-xl">Materi & Tugas</button>
+      <button onclick="switchTab('informasi')" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 rounded-xl">Informasi</button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT CONTAINER ================= -->
+  <main id="mainApp" class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-12 hidden">
+
+    <!-- TAB: BERANDA -->
+    <section id="tab-beranda" class="space-y-12">
+      <div class="relative text-center max-w-3xl mx-auto pt-6 space-y-6">
+        <div class="hidden sm:inline-flex absolute -top-2 left-0 -rotate-6 px-3.5 py-1.5 bg-blue-100 border border-blue-300 text-blue-800 rounded-full text-xs font-semibold shadow-sm items-center gap-1.5">
+          <i class="fa-solid fa-graduation-cap text-blue-500"></i> Teknik Informatika UMC
+        </div>
+
+        <div class="hidden sm:inline-flex absolute bottom-10 right-0 rotate-6 px-3.5 py-1.5 bg-pink-100 border border-pink-300 text-pink-800 rounded-full text-xs font-semibold shadow-sm items-center gap-1.5">
+          <i class="fa-solid fa-laptop-code text-pink-500"></i> ADPL Course
+        </div>
+
+        <h2 class="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
+          Selamat Datang!<br>
+          Portal Akademik & Tugas.
+        </h2>
+        
+        <p class="text-slate-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed font-normal">
+          Selamat datang di ruang portofolio perkuliahan <span class="font-bold text-slate-800">Dimas Pandu Wibowo</span>. Wadah terpadu penampung modul pembelajaran, tugas harian, dan dokumentasi mata kuliah <span class="font-bold text-slate-800">Analisis & Desain Perangkat Lunak</span>.
+        </p>
+
+        <div class="pt-2 flex flex-wrap justify-center gap-3">
+          <button onclick="switchTab('materi')" class="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-full shadow-sm transition flex items-center gap-2">
+            Lihat Materi & Tugas <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+          <button onclick="switchTab('profil')" class="px-6 py-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-900/10 font-bold text-xs rounded-full shadow-sm transition">
+            Profil Mahasiswa
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 STATISTIC CARDS -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+        
+        <!-- Card 1: Total Materi -->
+        <div class="bg-white p-8 rounded-[32px] border border-slate-900/10 shadow-sm hover:shadow-md transition-all text-center flex flex-col items-center justify-between space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl border border-blue-100">
+            <i class="fa-regular fa-folder-open"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-slate-900">Modul Materi</h3>
+            <p id="statTotalMateri" class="text-3xl font-black text-blue-600">0</p>
+            <p class="text-xs text-slate-500 max-w-[200px]">Modul materi perkuliahan terdata di database.</p>
+          </div>
+          <button onclick="switchTab('materi')" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition border border-blue-200">
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Card 2: Tugas Terkumpul -->
+        <div class="bg-white p-8 rounded-[32px] border border-slate-900/10 shadow-sm hover:shadow-md transition-all text-center flex flex-col items-center justify-between space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl border border-amber-100">
+            <i class="fa-regular fa-clipboard"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-slate-900">Tugas Terkumpul</h3>
+            <p id="statTotalTugas" class="text-3xl font-black text-amber-600">0</p>
+            <p class="text-xs text-slate-500 max-w-[200px]">Berkas jawaban tugas yang telah diselesaikan.</p>
+          </div>
+          <button onclick="switchTab('materi')" class="w-9 h-9 rounded-full bg-amber-50 text-amber-600 hover:bg-amber-100 flex items-center justify-center transition border border-amber-200">
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Card 3: Belum Dikerjakan -->
+        <div class="bg-white p-8 rounded-[32px] border border-slate-900/10 shadow-sm hover:shadow-md transition-all text-center flex flex-col items-center justify-between space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl border border-emerald-100">
+            <i class="fa-regular fa-clock"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-slate-900">Belum Dikerjakan</h3>
+            <p id="statPendingTugas" class="text-3xl font-black text-emerald-600">0</p>
+            <p class="text-xs text-slate-500 max-w-[200px]">Modul ber-tugas yang belum dikumpulkan.</p>
+          </div>
+          <button onclick="switchTab('materi')" class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center transition border border-emerald-200">
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- TAB: PROFIL SAYA -->
+    <section id="tab-profil" class="space-y-6 max-w-2xl mx-auto hidden">
+      <div class="bg-white p-8 rounded-[32px] border border-slate-900/10 shadow-sm space-y-6">
+        <div class="flex items-center space-x-4 border-b border-slate-100 pb-6">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-500 to-indigo-600 text-white flex items-center justify-center font-black text-2xl shadow-md border-2 border-white">
+            DP
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Dimas Pandu Wibowo</h3>
+            <p class="text-xs text-slate-500 font-medium">Mahasiswa S1 Teknik Informatika</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-medium">
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <p class="text-slate-400">Nama Lengkap</p>
+            <p class="text-sm font-bold text-slate-800">Dimas Pandu Wibowo</p>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <p class="text-slate-400">NIM</p>
+            <p class="text-sm font-bold text-slate-800">240511103</p>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <p class="text-slate-400">Kelas / Rombel</p>
+            <p class="text-sm font-bold text-slate-800">TI24B</p>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <p class="text-slate-400">Program Studi</p>
+            <p class="text-sm font-bold text-slate-800">S1 Teknik Informatika</p>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <p class="text-slate-400">Fakultas</p>
+            <p class="text-sm font-bold text-slate-800">Fakultas Teknik</p>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <p class="text-slate-400">Universitas</p>
+            <p class="text-sm font-bold text-slate-800">Universitas Muhammadiyah Cirebon</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: MATERI & TUGAS -->
+    <section id="tab-materi" class="space-y-6 hidden">
+      
+      <!-- FORM UPLOAD (KHUSUS ADMIN) -->
+      <div id="formUploadAdmin" class="bg-white p-6 rounded-[32px] border border-slate-900/10 shadow-sm space-y-4 hidden">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up text-indigo-600"></i> Tambah Data Cloud Database
+        </h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <select id="itemCategory" onchange="toggleCategoryForm()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-indigo-50/50 text-indigo-700">
+            <option value="Materi">📁 Materi Kuliah</option>
+            <option value="Tugas">📝 Tugas Kuliah (Jawaban)</option>
+          </select>
+
+          <div id="pertemuanWrapper" class="w-full">
+            <select id="itemPertemuan" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+              <option value="Pertemuan 1">Pertemuan 1</option>
+              <option value="Pertemuan 2">Pertemuan 2</option>
+              <option value="Pertemuan 3">Pertemuan 3</option>
+              <option value="Pertemuan 4">Pertemuan 4</option>
+              <option value="Pertemuan 5">Pertemuan 5</option>
+              <option value="Pertemuan 6">Pertemuan 6</option>
+              <option value="Pertemuan 7">Pertemuan 7</option>
+              <option value="Pertemuan 8">Pertemuan 8</option>
+              <option value="Pertemuan 9">Pertemuan 9</option>
+              <option value="Pertemuan 10">Pertemuan 10</option>
+              <option value="Pertemuan 11">Pertemuan 11</option>
+              <option value="Pertemuan 12">Pertemuan 12</option>
+              <option value="Pertemuan 13">Pertemuan 13</option>
+              <option value="Pertemuan 14">Pertemuan 14</option>
+              <option value="Pertemuan 15">Pertemuan 15</option>
+              <option value="Pertemuan 16">Pertemuan 16</option>
+              <option value="Proyek Akhir">Proyek / Proposal Akhir</option>
+            </select>
+          </div>
+
+          <div id="targetMateriWrapper" class="w-full hidden">
+            <select id="itemTargetMateri" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white font-medium">
+            </select>
+          </div>
+
+          <input type="text" id="itemTitle" placeholder="Judul Materi / Tugas" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+        </div>
+
+        <div id="hasTaskOption" class="flex items-center gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+          <input type="checkbox" id="itemHasTask" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 cursor-pointer">
+          <label for="itemHasTask" class="text-xs font-semibold text-slate-700 cursor-pointer">
+            Modul Materi ini memiliki soal Tugas/Latihan yang wajib dikerjakan
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">Unggah File (PDF, Docx, Gambar, Zip - Maks 10MB)</label>
+            <input type="file" id="itemFile" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100">
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1 font-medium">Atau Link Google Drive / GitHub (Opsional)</label>
+            <input type="url" id="itemLink" placeholder="https://drive.google.com/..." class="w-full px-4 py-2 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+          </div>
+        </div>
+
+        <textarea id="itemDesc" rows="2" placeholder="Catatan / Deskripsi singkat (opsional)" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"></textarea>
+
+        <button onclick="addItemToDatabase()" id="btnSave" class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud Database
+        </button>
+      </div>
+
+      <!-- WADAH MATERI -->
+      <div class="bg-white p-6 sm:p-8 rounded-[32px] border border-slate-900/10 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-blue-600"></i> Wadah Materi Perkuliahan
+          </h3>
+          <span class="text-xs px-3 py-1 bg-blue-50 text-blue-600 font-bold rounded-full border border-blue-100" id="materiCount">0 Materi</span>
+        </div>
+        <div id="materiList" class="space-y-3"></div>
+      </div>
+
+      <!-- WADAH TUGAS -->
+      <div class="bg-white p-6 sm:p-8 rounded-[32px] border border-slate-900/10 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-list-check text-amber-600"></i> Wadah Tugas Perkuliahan
+          </h3>
+          <span class="text-xs px-3 py-1 bg-amber-50 text-amber-600 font-bold rounded-full border border-amber-100" id="tugasCount">0 Tugas</span>
+        </div>
+        <div id="tugasList" class="space-y-3"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB: INFORMASI -->
+    <section id="tab-informasi" class="space-y-6 max-w-2xl mx-auto hidden">
+      <div class="bg-white p-8 rounded-[32px] border border-slate-900/10 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold text-slate-900">Informasi Portal</h3>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+          Portal web ini dibuat sebagai wadah portofolio akademik untuk menampung seluruh materi dan tugas mata kuliah Analisis & Desain Perangkat Lunak, S1 Teknik Informatika, Universitas Muhammadiyah Cirebon.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL 1: PIN ADMIN CUSTOM (9-DIGIT OTP) ================= -->
+  <div id="pinAdminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div id="pinAdminModalBox" class="bg-white border border-slate-200 rounded-[32px] max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 text-center transition-all">
+      
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto font-bold border border-amber-200 shadow-sm">
+        <i class="fa-solid fa-user-shield"></i>
+      </div>
+
+      <div>
+        <h3 class="font-black text-slate-900 text-lg tracking-tight">Autentikasi Admin</h3>
+        <p class="text-xs text-slate-500 mt-1">Masukkan 9 digit PIN rahasia untuk mengaktifkan akses Admin</p>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex justify-center gap-1.5 sm:gap-2">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          <input type="password" maxlength="1" class="otp-admin-digit w-8 h-11 sm:w-9 sm:h-12 text-center text-base sm:text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-slate-50 text-slate-900 shadow-sm transition">
+        </div>
+        <p id="adminPinErrorMsg" class="text-xs text-rose-500 font-semibold hidden">PIN Admin yang Anda masukkan salah!</p>
+      </div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeAdminPinModal()" class="w-1/2 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-full transition">Batal</button>
+        <button onclick="verifyAdminPin()" class="w-1/2 py-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-full transition shadow-sm">Verifikasi PIN</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: PIN DOSEN CUSTOM (INPUT NAMA + 6-DIGIT OTP) ================= -->
+  <div id="pinDosenModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div id="pinDosenModalBox" class="bg-white border border-slate-200 rounded-[32px] max-w-sm w-full p-6 sm:p-8 shadow-2xl space-y-5 text-center transition-all">
+      
+      <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl mx-auto font-bold border border-purple-200 shadow-sm">
+        <i class="fa-solid fa-chalkboard-user"></i>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-black text-slate-900 text-lg tracking-tight">Autentikasi Dosen / Asdos</h3>
+        <p class="text-xs text-slate-500">Masukkan nama & 6 digit PIN untuk mengakses fitur feedback</p>
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-50 border border-purple-200 text-purple-700 text-xs font-bold">
+          <i class="fa-solid fa-key text-[10px]"></i>
+          <span>PIN Akses Dosen: <span class="tracking-widest font-black underline">123456</span></span>
+        </div>
+      </div>
+
+      <div class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pengajar / Asdos</label>
+          <input type="text" id="inputDosenName" placeholder="Contoh: Pak Dosen ADPL" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-50">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5 text-center">Masukkan 6 Digit PIN Dosen</label>
+          <div class="flex justify-center gap-2">
+            <input type="password" maxlength="1" class="otp-dosen-digit w-9 h-11 text-center text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-50 text-slate-900 shadow-sm transition">
+            <input type="password" maxlength="1" class="otp-dosen-digit w-9 h-11 text-center text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-50 text-slate-900 shadow-sm transition">
+            <input type="password" maxlength="1" class="otp-dosen-digit w-9 h-11 text-center text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-50 text-slate-900 shadow-sm transition">
+            <input type="password" maxlength="1" class="otp-dosen-digit w-9 h-11 text-center text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-50 text-slate-900 shadow-sm transition">
+            <input type="password" maxlength="1" class="otp-dosen-digit w-9 h-11 text-center text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-50 text-slate-900 shadow-sm transition">
+            <input type="password" maxlength="1" class="otp-dosen-digit w-9 h-11 text-center text-lg font-extrabold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 bg-slate-50 text-slate-900 shadow-sm transition">
+          </div>
+          <p id="dosenPinErrorMsg" class="text-xs text-rose-500 font-semibold text-center mt-2 hidden">PIN Dosen salah! Gunakan PIN: 123456</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeDosenPinModal()" class="w-1/2 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-full transition">Batal</button>
+        <button onclick="verifyDosenPin()" class="w-1/2 py-3 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-full transition shadow-sm">Masuk Dosen</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: EDIT / FEEDBACK CATATAN DOSEN ================= -->
+  <div id="dosenNoteModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-[32px] max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+          <i class="fa-solid fa-comment-dots text-purple-600"></i> Catatan & Feedback Dosen
+        </h3>
+        <button onclick="closeDosenNoteModal()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-xs">✕</button>
+      </div>
+
+      <input type="hidden" id="noteItemId">
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Dosen / Penilai (Opsional)</label>
+          <input type="text" id="noteAuthorName" placeholder="Contoh: Pak Dosen / Asdos ADPL" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Evaluasi & Umpan Balik</label>
+          <textarea id="noteContent" rows="4" placeholder="Tuliskan saran, nilai, atau masukan untuk tugas/materi ini..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeDosenNoteModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-full transition">Batal</button>
+        <button onclick="saveDosenNoteToDb()" id="btnSaveNote" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-full transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-paper-plane"></i> Simpan Catatan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POPUP EDIT ITEM -->
+  <div id="editModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white border border-slate-200 rounded-[32px] max-w-lg w-full p-6 shadow-2xl space-y-4 text-slate-800">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-amber-500"></i> Edit Data File
+        </h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 font-bold text-sm">✕</button>
+      </div>
+
+      <input type="hidden" id="editId">
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+          <select id="editCategory" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50">
+            <option value="Materi">📁 Materi Kuliah</option>
+            <option value="Tugas">📝 Tugas Kuliah (Jawaban)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pertemuan</label>
+          <select id="editPertemuan" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50">
+            <option value="Pertemuan 1">Pertemuan 1</option>
+            <option value="Pertemuan 2">Pertemuan 2</option>
+            <option value="Pertemuan 3">Pertemuan 3</option>
+            <option value="Pertemuan 4">Pertemuan 4</option>
+            <option value="Pertemuan 5">Pertemuan 5</option>
+            <option value="Pertemuan 6">Pertemuan 6</option>
+            <option value="Pertemuan 7">Pertemuan 7</option>
+            <option value="Pertemuan 8">Pertemuan 8</option>
+            <option value="Pertemuan 9">Pertemuan 9</option>
+            <option value="Pertemuan 10">Pertemuan 10</option>
+            <option value="Pertemuan 11">Pertemuan 11</option>
+            <option value="Pertemuan 12">Pertemuan 12</option>
+            <option value="Pertemuan 13">Pertemuan 13</option>
+            <option value="Pertemuan 14">Pertemuan 14</option>
+            <option value="Pertemuan 15">Pertemuan 15</option>
+            <option value="Pertemuan 16">Pertemuan 16</option>
+            <option value="Proyek Akhir">Proyek / Proposal Akhir</option>
+          </select>
+        </div>
+
+        <div id="editHasTaskOption" class="flex items-center gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+          <input type="checkbox" id="editHasTask" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 cursor-pointer">
+          <label for="editHasTask" class="text-xs font-semibold text-slate-700 cursor-pointer">
+            Modul Materi ini memiliki soal Tugas/Latihan
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Judul</label>
+          <input type="text" id="editTitle" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Link External (Opsional)</label>
+          <input type="url" id="editLink" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Ganti File Baru (Kosongkan jika tidak mengganti)</label>
+          <input type="file" id="editFile" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:text-indigo-600">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Singkat</label>
+          <textarea id="editDesc" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeEditModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-full transition">Batal</button>
+        <button onclick="updateItemInDatabase()" id="btnUpdate" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-full transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL POPUP PREVIEW PDF/GAMBAR -->
+  <div id="previewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-[32px] max-w-4xl w-full h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-slate-800">
+        <h3 id="modalTitle" class="font-bold text-xs truncate">Preview File</h3>
+        <button onclick="closePreview()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center font-bold text-xs">✕</button>
+      </div>
+      <div class="flex-1 p-2 bg-slate-100 overflow-hidden flex items-center justify-center" id="modalContainer"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIC SUPABASE & sessionStorage PERSISTENCE & MODALS -->
+  <script>
+    const ADMIN_PIN = "240511103";
+    const DOSEN_PIN = "123456";
+
+    let isAdmin = false;
+    let currentRole = null;
+    let dosenName = '';
+
+    const SUPABASE_URL = 'https://koylnvxwfbfvewuuzvoj.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_ZXFFN5tZ9mabhSIy8Wq5AQ_w6Otz3UB';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let globalItems = [];
+
+    // FUNGSI SALIN LINK PERAN SPESIFIK
+    function copyRoleLink(role) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('role', role);
+      navigator.clipboard.writeText(url.toString()).then(() => {
+        alert(`Link khusus ${role.toUpperCase()} berhasil disalin:\n${url.toString()}`);
+      }).catch(() => {
+        prompt("Salin link berikut secara manual:", url.toString());
+      });
+    }
+
+    // CEK PARAMETER ?role=... DI URL SAAT HALAMAN DIBUKA
+    function handleUrlRoleParam() {
+      const params = new URLSearchParams(window.location.search);
+      const roleParam = params.get('role');
+
+      if (!roleParam) return false;
+
+      const targetRole = roleParam.toLowerCase();
+
+      // Hapus query ?role=... dari URL setelah terbaca
+      const cleanUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, document.title, cleanUrl);
+
+      if (targetRole === 'dosen') {
+        if (sessionStorage.getItem('adpl_role') === 'dosen') return false;
+
+        sessionStorage.removeItem('adpl_role');
+        sessionStorage.removeItem('adpl_is_admin');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('mainHeader').classList.add('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+        openDosenPinModal();
+        return true;
+      }
+
+      if (targetRole === 'admin') {
+        if (sessionStorage.getItem('adpl_role') === 'admin') return false;
+
+        sessionStorage.removeItem('adpl_role');
+        sessionStorage.removeItem('adpl_is_admin');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('mainHeader').classList.add('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+        openAdminPinModal();
+        return true;
+      }
+
+      if (targetRole === 'mahasiswa') {
+        loginAsMahasiswa();
+        return true;
+      }
+
+      return false;
+    }
+
+    // CEK SESI PERSISTENCE DI sessionStorage SAAT HALAMAN DIBUKA / DI-REFRESH
+   function checkSavedSession() {
+  const savedRole = sessionStorage.getItem('adpl_role');
+  const savedIsAdmin = sessionStorage.getItem('adpl_is_admin') === 'true';
+  const savedDosenName = sessionStorage.getItem('adpl_dosen_name') || '';
+
+  if (savedRole) {
+    currentRole = savedRole;
+    isAdmin = savedIsAdmin;
+    dosenName = savedDosenName;
+
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainHeader').classList.remove('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+
+    updateRoleUI();
+    initAppData(); // Baru tarik data setelah sesi valid
+  }
+}
+    // FUNGSI INIT OTP INPUTS (GENERIC FOR ADMIN & DOSEN)
+    function setupOtpInputs(className, verifyFn) {
+      const inputs = document.querySelectorAll(className);
+      inputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+          if (e.target.value.length > 0) {
+            if (index < inputs.length - 1) {
+              inputs[index + 1].focus();
+            } else {
+              verifyFn();
+            }
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace') {
+            if (!input.value && index > 0) {
+              inputs[index - 1].focus();
+              inputs[index - 1].value = '';
+            } else {
+              input.value = '';
+            }
+          }
+        });
+
+        input.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const pastedData = (e.clipboardData || window.clipboardData).getData('text').trim();
+          if (/^\d+$/.test(pastedData)) {
+            const digits = pastedData.split('');
+            inputs.forEach((inp, i) => {
+              if (digits[i]) inp.value = digits[i];
+            });
+            const nextIdx = Math.min(digits.length, inputs.length - 1);
+            inputs[nextIdx].focus();
+            if (digits.length >= inputs.length) {
+              verifyFn();
+            }
+          }
+        });
+      });
+    }
+
+    // MODAL ADMIN PIN
+    function openAdminPinModal() {
+      const inputs = document.querySelectorAll('.otp-admin-digit');
+      const modalBox = document.getElementById('pinAdminModalBox');
+      
+      modalBox.classList.remove('border-rose-500');
+      inputs.forEach(inp => {
+        inp.value = '';
+        inp.classList.remove('border-rose-400');
+      });
+
+      document.getElementById('adminPinErrorMsg').classList.add('hidden');
+      document.getElementById('pinAdminModal').classList.remove('hidden');
+      
+      setTimeout(() => { if (inputs[0]) inputs[0].focus(); }, 100);
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById('pinAdminModal').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const inputs = document.querySelectorAll('.otp-admin-digit');
+      const modalBox = document.getElementById('pinAdminModalBox');
+      const enteredPin = Array.from(inputs).map(inp => inp.value).join('');
+
+      if (enteredPin === ADMIN_PIN) {
+        isAdmin = true;
+        currentRole = 'admin';
+
+        sessionStorage.setItem('adpl_role', 'admin');
+        sessionStorage.setItem('adpl_is_admin', 'true');
+        sessionStorage.removeItem('adpl_dosen_name');
+
+        closeAdminPinModal();
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainHeader').classList.remove('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+
+        updateRoleUI();
+      } else {
+        document.getElementById('adminPinErrorMsg').classList.remove('hidden');
+        modalBox.classList.add('animate-shake', 'border-rose-500');
+        inputs.forEach(inp => {
+          inp.value = '';
+          inp.classList.add('border-rose-400');
+        });
+        setTimeout(() => modalBox.classList.remove('animate-shake'), 400);
+        if (inputs[0]) inputs[0].focus();
+      }
+    }
+
+    // MODAL DOSEN PIN
+    function openDosenPinModal() {
+      const inputs = document.querySelectorAll('.otp-dosen-digit');
+      const modalBox = document.getElementById('pinDosenModalBox');
+      
+      modalBox.classList.remove('border-rose-500');
+      inputs.forEach(inp => {
+        inp.value = '';
+        inp.classList.remove('border-rose-400');
+      });
+
+      document.getElementById('inputDosenName').value = dosenName || 'Dosen ADPL';
+      document.getElementById('dosenPinErrorMsg').classList.add('hidden');
+      document.getElementById('pinDosenModal').classList.remove('hidden');
+
+      setTimeout(() => { if (inputs[0]) inputs[0].focus(); }, 100);
+    }
+
+    function closeDosenPinModal() {
+      document.getElementById('pinDosenModal').classList.add('hidden');
+    }
+
+    function verifyDosenPin() {
+      const inputs = document.querySelectorAll('.otp-dosen-digit');
+      const modalBox = document.getElementById('pinDosenModalBox');
+      const enteredPin = Array.from(inputs).map(inp => inp.value).join('');
+      const nameInput = document.getElementById('inputDosenName').value.trim();
+
+      if (enteredPin === DOSEN_PIN) {
+        isAdmin = false;
+        currentRole = 'dosen';
+        dosenName = nameInput || 'Dosen ADPL';
+
+        sessionStorage.setItem('adpl_role', 'dosen');
+        sessionStorage.setItem('adpl_is_admin', 'false');
+        sessionStorage.setItem('adpl_dosen_name', dosenName);
+
+        closeDosenPinModal();
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainHeader').classList.remove('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+
+        updateRoleUI();
+      } else {
+        document.getElementById('dosenPinErrorMsg').classList.remove('hidden');
+        modalBox.classList.add('animate-shake', 'border-rose-500');
+        inputs.forEach(inp => {
+          inp.value = '';
+          inp.classList.add('border-rose-400');
+        });
+        setTimeout(() => modalBox.classList.remove('animate-shake'), 400);
+        if (inputs[0]) inputs[0].focus();
+      }
+    }
+
+    function loginAsMahasiswa() {
+      isAdmin = false;
+      currentRole = 'mahasiswa';
+      dosenName = '';
+
+      sessionStorage.setItem('adpl_role', 'mahasiswa');
+      sessionStorage.setItem('adpl_is_admin', 'false');
+      sessionStorage.removeItem('adpl_dosen_name');
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainHeader').classList.remove('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+
+      updateRoleUI();
+    }
+
+    function logout() {
+      if (confirm("Keluar dan ganti peran akses?")) {
+        isAdmin = false;
+        currentRole = null;
+        dosenName = '';
+
+        sessionStorage.removeItem('adpl_role');
+        sessionStorage.removeItem('adpl_is_admin');
+        sessionStorage.removeItem('adpl_dosen_name');
+
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('mainHeader').classList.add('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+      }
+    }
+
+    function updateRoleUI() {
+      const roleBadge = document.getElementById('roleBadge');
+      const formUpload = document.getElementById('formUploadAdmin');
+
+      if (currentRole === 'admin') {
+        roleBadge.innerText = "Peran: Admin (Dimas)";
+        roleBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 hidden md:inline-block";
+        formUpload.classList.remove('hidden');
+      } else if (currentRole === 'dosen') {
+        roleBadge.innerText = `Peran: ${dosenName}`;
+        roleBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200 hidden md:inline-block";
+        formUpload.classList.add('hidden');
+      } else {
+        roleBadge.innerText = "Peran: Mahasiswa";
+        roleBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200 hidden md:inline-block";
+        formUpload.classList.add('hidden');
+      }
+
+      renderContainer(globalItems);
+      initAppData();
+    }
+
+    function openDosenNoteModal(id) {
+      if (currentRole !== 'dosen') {
+        return alert("Fitur ini khusus untuk Dosen/Asdos!");
+      }
+
+      const item = globalItems.find(i => i.id == id);
+      document.getElementById('noteItemId').value = id;
+      document.getElementById('noteAuthorName').value = dosenName || 'Dosen ADPL';
+      document.getElementById('noteContent').value = item ? (item.dosenNotesRaw || '') : '';
+
+      document.getElementById('dosenNoteModal').classList.remove('hidden');
+    }
+
+    function closeDosenNoteModal() {
+      document.getElementById('dosenNoteModal').classList.add('hidden');
+    }
+
+    async function saveDosenNoteToDb() {
+      if (currentRole !== 'dosen') {
+        return alert("Akses ditolak! Hanya Dosen/Asdos yang dapat menyimpan catatan.");
+      }
+
+      const id = document.getElementById('noteItemId').value;
+      const author = document.getElementById('noteAuthorName').value.trim() || 'Dosen ADPL';
+      const rawText = document.getElementById('noteContent').value.trim();
+
+      const btnSave = document.getElementById('btnSaveNote');
+      btnSave.disabled = true;
+
+      try {
+        const finalNoteText = rawText ? `[${author}]: ${rawText}` : null;
+
+        const { error } = await supabaseClient
+          .from('adpl_items')
+          .update({ dosen_notes: finalNoteText })
+          .eq('id', id);
+
+        if (error) throw error;
+
+        await fetchAndRender();
+        closeDosenNoteModal();
+        alert("Catatan berhasil disimpan!");
+      } catch (err) {
+        alert("Gagal menyimpan catatan: " + err.message);
+      } finally {
+        btnSave.disabled = false;
+      }
+    }
+
+    function toggleCategoryForm() {
+      const cat = document.getElementById('itemCategory').value;
+      const hasTaskOption = document.getElementById('hasTaskOption');
+      const targetMateriWrapper = document.getElementById('targetMateriWrapper');
+      const pertemuanWrapper = document.getElementById('pertemuanWrapper');
+
+      if (cat === 'Materi') {
+        hasTaskOption.classList.remove('hidden');
+        targetMateriWrapper.classList.add('hidden');
+        pertemuanWrapper.classList.remove('hidden');
+      } else {
+        hasTaskOption.classList.add('hidden');
+        targetMateriWrapper.classList.remove('hidden');
+        pertemuanWrapper.classList.add('hidden');
+        populateTargetMateriDropdown();
+      }
+    }
+
+    function populateTargetMateriDropdown() {
+      const select = document.getElementById('itemTargetMateri');
+      const materis = globalItems.filter(i => i.category === 'Materi');
+
+      if (materis.length === 0) {
+        select.innerHTML = '<option value="Pertemuan 1">Pertemuan 1 (Belum ada materi)</option>';
+        return;
+      }
+
+      select.innerHTML = materis.map(m => `
+        <option value="${m.pertemuan}">
+          ${m.pertemuan}: ${m.title} ${m.hasTask ? '(Ada Tugas)' : ''}
+        </option>
+      `).join('');
+    }
+
+    async function fetchAndRender() {
+      const { data, error } = await supabaseClient
+        .from('adpl_items')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error("Gagal mengambil data dari Supabase:", error);
+        return;
+      }
+
+      globalItems = data.map(item => {
+        let rawNote = item.dosen_notes || '';
+        let cleanNote = rawNote;
+        if (rawNote.startsWith('[')) {
+          cleanNote = rawNote.substring(rawNote.indexOf(']: ') + 3);
+        }
+
+        return {
+          id: item.id,
+          category: item.category,
+          pertemuan: item.pertemuan,
+          title: item.title,
+          desc: item.desc,
+          linkUrl: item.link_url,
+          fileName: item.file_name,
+          fileData: item.file_url,
+          date: item.date,
+          hasTask: item.has_task ?? false,
+          dosenNotes: item.dosen_notes || null,
+          dosenNotesRaw: cleanNote
+        };
+      });
+
+      renderContainer(globalItems);
+      populateTargetMateriDropdown();
+    }
+
+   let isRealtimeSubscribed = false;
+
+    function initAppData() {
+      fetchAndRender();
+
+      if (!isRealtimeSubscribed) {
+        supabaseClient
+          .channel('public:adpl_items')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'adpl_items' }, () => {
+            fetchAndRender();
+          })
+          .subscribe();
+        isRealtimeSubscribed = true;
+      }
+    }
+
+  document.addEventListener('DOMContentLoaded', () => {
+  setupOtpInputs('.otp-admin-digit', verifyAdminPin);
+  setupOtpInputs('.otp-dosen-digit', verifyDosenPin);
+
+  handleUrlRoleParam();
+});
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['beranda', 'profil', 'materi', 'informasi'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.className = "hover:text-slate-900 transition";
+        }
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = "text-slate-900 font-bold transition";
+      }
+
+      document.getElementById('mobileMenu').classList.add('hidden');
+    }
+
+    function renderContainer(currentItems) {
+      const materiList = document.getElementById('materiList');
+      const tugasList = document.getElementById('tugasList');
+
+      const materis = currentItems.filter(i => i.category === 'Materi');
+      const tugass = currentItems.filter(i => i.category === 'Tugas');
+
+      const pertemuanTugasSelesai = tugass.map(t => t.pertemuan);
+
+      const materisBelumDikerjakan = materis.filter(m => 
+        m.hasTask === true && !pertemuanTugasSelesai.includes(m.pertemuan)
+      );
+
+      const pendingCount = materisBelumDikerjakan.length;
+
+      if (document.getElementById('statTotalMateri')) {
+        document.getElementById('statTotalMateri').innerText = materis.length;
+        document.getElementById('statTotalTugas').innerText = tugass.length;
+        document.getElementById('statPendingTugas').innerText = pendingCount;
+      }
+
+      document.getElementById('materiCount').innerText = `${materis.length} Materi`;
+      document.getElementById('tugasCount').innerText = `${tugass.length} Tugas`;
+
+      materiList.innerHTML = materis.length === 0 
+        ? '<p class="text-slate-400 italic text-xs">Belum ada materi diunggah.</p>' 
+        : materis.map(item => renderCard(item, pertemuanTugasSelesai)).join('');
+
+      tugasList.innerHTML = tugass.length === 0 
+        ? '<p class="text-slate-400 italic text-xs">Belum ada tugas diunggah.</p>' 
+        : tugass.map(item => renderCard(item, pertemuanTugasSelesai)).join('');
+    }
+
+    function renderCard(item, pertemuanTugasSelesai = []) {
+      const isMateri = item.category === 'Materi';
+      const badgeClass = isMateri 
+        ? 'bg-blue-50 text-blue-700 border border-blue-200' 
+        : 'bg-amber-50 text-amber-700 border border-amber-200';
+
+      let statusTaskBadge = '';
+      if (isMateri && item.hasTask) {
+        const isSelesai = pertemuanTugasSelesai.includes(item.pertemuan);
+        if (isSelesai) {
+          statusTaskBadge = `<span class="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-200 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i>Tugas Selesai</span>`;
+        } else {
+          statusTaskBadge = `<span class="text-[10px] font-bold px-2 py-0.5 bg-rose-50 text-rose-600 rounded-full border border-rose-200 flex items-center gap-1"><i class="fa-solid fa-circle-exclamation"></i>Belum Dikerjakan</span>`;
+        }
+      }
+
+      const dosenNotesHtml = item.dosenNotes ? `
+        <div class="mt-3 p-3.5 bg-purple-50 rounded-2xl border border-purple-200/80 text-xs text-purple-950 space-y-1">
+          <div class="flex items-center justify-between font-bold text-[11px] text-purple-700 border-b border-purple-100 pb-1">
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-comment-dots text-purple-600"></i> Catatan & Feedback Dosen</span>
+            ${currentRole === 'dosen' ? `
+              <button onclick="openDosenNoteModal(${item.id})" class="text-[10px] text-purple-600 hover:text-purple-800 font-bold underline">Edit Catatan</button>
+            ` : ''}
+          </div>
+          <p class="text-slate-700 leading-relaxed pt-1 font-medium">${item.dosenNotes}</p>
+        </div>
+      ` : '';
+
+      return `
+        <div class="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-2 hover:bg-slate-50 transition text-slate-800">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 ${badgeClass} rounded-full">${item.pertemuan}</span>
+              ${statusTaskBadge}
+            </div>
+            <span class="text-[11px] text-slate-400">${item.date}</span>
+          </div>
+          <h4 class="font-bold text-slate-900 text-sm">${item.title}</h4>
+          ${item.desc ? `<p class="text-xs text-slate-600 leading-relaxed">${item.desc}</p>` : ''}
+          
+          ${dosenNotesHtml}
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-slate-200/60 mt-2">
+            <div class="flex flex-wrap items-center gap-2">
+              
+              ${item.fileData || item.linkUrl ? `
+                <button onclick="previewItem(${item.id})" class="text-slate-700 hover:text-blue-600 font-semibold flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm text-xs">
+                  <i class="fa-solid fa-eye text-blue-500"></i> Preview
+                </button>
+              ` : ''}
+
+              ${item.fileData ? `
+                <a href="${item.fileData}" target="_blank" download="${item.fileName || 'file'}" class="text-slate-700 hover:text-indigo-600 font-semibold flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm text-xs">
+                  <i class="fa-solid fa-download text-indigo-500"></i> Unduh (${item.fileName || 'File'})
+                </a>
+              ` : ''}
+
+              ${item.linkUrl ? `
+                <a href="${item.linkUrl}" target="_blank" class="text-slate-700 hover:text-emerald-600 font-semibold flex items-center gap-1.5 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm text-xs">
+                  <i class="fa-solid fa-arrow-up-right-from-square text-emerald-500"></i> Link External
+                </a>
+              ` : ''}
+
+              ${currentRole === 'dosen' && !item.dosenNotes ? `
+                <button onclick="openDosenNoteModal(${item.id})" class="text-purple-700 hover:bg-purple-100 font-semibold flex items-center gap-1 bg-purple-50 px-3 py-1 rounded-full border border-purple-200 transition text-xs shadow-sm">
+                  <i class="fa-solid fa-comment-medical text-purple-600"></i> + Catatan Dosen
+                </button>
+              ` : ''}
+
+            </div>
+
+            ${isAdmin ? `
+              <div class="flex items-center gap-3">
+                <button onclick="openEditModal(${item.id})" class="text-amber-600 hover:text-amber-800 font-semibold text-xs">
+                  <i class="fa-solid fa-pen-to-square mr-1"></i> Edit
+                </button>
+                <button onclick="removeItemFromDatabase(${item.id})" class="text-red-500 hover:text-red-700 font-semibold text-xs">
+                  <i class="fa-solid fa-trash-can mr-1"></i> Hapus
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    async function addItemToDatabase() {
+      if (!isAdmin) return alert('Aktifkan Mode Admin terlebih dahulu!');
+
+      const category = document.getElementById('itemCategory').value;
+      const title = document.getElementById('itemTitle').value;
+      const desc = document.getElementById('itemDesc').value;
+      const linkUrl = document.getElementById('itemLink').value;
+      
+      let pertemuan = document.getElementById('itemPertemuan').value;
+      let hasTask = false;
+
+      if (category === 'Materi') {
+        hasTask = document.getElementById('itemHasTask').checked;
+      } else {
+        pertemuan = document.getElementById('itemTargetMateri').value;
+      }
+
+      const fileInput = document.getElementById('itemFile');
+      const file = fileInput.files[0];
+
+      if (!title) return alert('Mohon isi judul terlebih dahulu!');
+
+      const btnSave = document.getElementById('btnSave');
+      btnSave.disabled = true;
+
+      try {
+        let fileUrl = null;
+        let fileName = null;
+
+        if (file) {
+          const MAX_SIZE_BYTES = 10 * 1024 * 1024;
+          if (file.size > MAX_SIZE_BYTES) {
+            alert('Ukuran file terlalu besar! Maksimal 10 MB.');
+            btnSave.disabled = false;
+            btnSave.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud Database';
+            return;
+          }
+
+          fileName = file.name;
+          btnSave.innerText = 'Mengunggah file ke Supabase Storage...';
+
+          const filePath = `uploads/${Date.now()}_${file.name}`;
+          
+          const { error: uploadError } = await supabaseClient
+            .storage
+            .from('task-files')
+            .upload(filePath, file);
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = supabaseClient
+            .storage
+            .from('task-files')
+            .getPublicUrl(filePath);
+
+          fileUrl = urlData.publicUrl;
+        }
+
+        btnSave.innerText = 'Menyimpan data...';
+
+        const { error: insertError } = await supabaseClient
+          .from('adpl_items')
+          .insert([{
+            category: category,
+            pertemuan: pertemuan,
+            title: title,
+            desc: desc,
+            link_url: linkUrl,
+            file_name: fileName,
+            file_url: fileUrl,
+            has_task: hasTask,
+            date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+          }]);
+
+        if (insertError) throw insertError;
+
+        await fetchAndRender();
+
+        document.getElementById('itemTitle').value = '';
+        document.getElementById('itemDesc').value = '';
+        document.getElementById('itemLink').value = '';
+        document.getElementById('itemHasTask').checked = false;
+        fileInput.value = '';
+        alert('Data berhasil disimpan!');
+
+      } catch (error) {
+        console.error("Gagal menyimpan:", error);
+        alert('Gagal menyimpan: ' + error.message);
+      } finally {
+        btnSave.disabled = false;
+        btnSave.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Cloud Database';
+      }
+    }
+
+    function openEditModal(id) {
+      const item = globalItems.find(i => i.id == id);
+      if (!item) return;
+
+      document.getElementById('editId').value = item.id;
+      document.getElementById('editCategory').value = item.category;
+      document.getElementById('editPertemuan').value = item.pertemuan;
+      document.getElementById('editTitle').value = item.title;
+      document.getElementById('editLink').value = item.linkUrl || '';
+      document.getElementById('editDesc').value = item.desc || '';
+      document.getElementById('editHasTask').checked = item.hasTask || false;
+      document.getElementById('editFile').value = '';
+
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    async function updateItemInDatabase() {
+      if (!isAdmin) return alert('Aktifkan Mode Admin!');
+
+      const id = document.getElementById('editId').value;
+      const category = document.getElementById('editCategory').value;
+      const pertemuan = document.getElementById('editPertemuan').value;
+      const title = document.getElementById('editTitle').value;
+      const desc = document.getElementById('editDesc').value;
+      const linkUrl = document.getElementById('editLink').value;
+      const hasTask = category === 'Materi' ? document.getElementById('editHasTask').checked : false;
+      const fileInput = document.getElementById('editFile');
+      const newFile = fileInput.files[0];
+
+      if (!title) return alert('Judul tidak boleh kosong!');
+
+      const btnUpdate = document.getElementById('btnUpdate');
+      btnUpdate.disabled = true;
+
+      try {
+        const itemLama = globalItems.find(i => i.id == id);
+        let fileUrl = itemLama.fileData;
+        let fileName = itemLama.fileName;
+
+        if (newFile) {
+          const MAX_SIZE_BYTES = 10 * 1024 * 1024;
+          if (newFile.size > MAX_SIZE_BYTES) {
+            alert('Ukuran file terlalu besar! Maksimal 10 MB.');
+            btnUpdate.disabled = false;
+            return;
+          }
+
+          fileName = newFile.name;
+          const filePath = `uploads/${Date.now()}_${newFile.name}`;
+          
+          const { error: uploadError } = await supabaseClient
+            .storage
+            .from('task-files')
+            .upload(filePath, newFile);
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = supabaseClient
+            .storage
+            .from('task-files')
+            .getPublicUrl(filePath);
+
+          fileUrl = urlData.publicUrl;
+        }
+
+        const { error: updateError } = await supabaseClient
+          .from('adpl_items')
+          .update({
+            category: category,
+            pertemuan: pertemuan,
+            title: title,
+            desc: desc,
+            link_url: linkUrl,
+            file_name: fileName,
+            file_url: fileUrl,
+            has_task: hasTask
+          })
+          .eq('id', id);
+
+        if (updateError) throw updateError;
+
+        await fetchAndRender();
+        closeEditModal();
+        alert('Data berhasil diperbarui!');
+
+      } catch (error) {
+        console.error("Gagal mengedit:", error);
+        alert('Gagal mengedit: ' + error.message);
+      } finally {
+        btnUpdate.disabled = false;
+      }
+    }
+
+    async function removeItemFromDatabase(id) {
+      if (!isAdmin) return alert('Aktifkan Mode Admin!');
+      if (confirm('Yakin ingin menghapus item ini?')) {
+        const { error } = await supabaseClient
+          .from('adpl_items')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          alert('Gagal menghapus: ' + error.message);
+        } else {
+          await fetchAndRender();
+        }
+      }
+    }
+
+    function previewItem(id) {
+      const item = globalItems.find(i => i.id == id);
+      if (!item) return;
+
+      const modal = document.getElementById('previewModal');
+      const container = document.getElementById('modalContainer');
+      const modalTitle = document.getElementById('modalTitle');
+
+      modalTitle.innerText = `Preview: ${item.title}`;
+      container.innerHTML = '';
+
+      const targetUrl = item.fileData || item.linkUrl;
+
+      if (targetUrl) {
+        const lowerUrl = targetUrl.toLowerCase();
+        if (lowerUrl.includes('.pdf') || lowerUrl.includes('pdf')) {
+          container.innerHTML = `<iframe src="${targetUrl}" class="w-full h-full rounded-2xl border-0"></iframe>`;
+        } else if (lowerUrl.match(/\.(jpeg|jpg|gif|png|webp)/) || lowerUrl.includes('image')) {
+          container.innerHTML = `<img src="${targetUrl}" class="max-h-full max-w-full object-contain rounded-2xl">`;
+        } else {
+          window.open(targetUrl, '_blank');
+          return;
+        }
+      } else {
+        alert('Tidak ada berkas yang dapat ditampilkan.');
+        return;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closePreview() {
+      document.getElementById('previewModal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
